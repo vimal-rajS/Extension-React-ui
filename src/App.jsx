@@ -3,66 +3,142 @@ import Logo from "./assets/images/logo.svg";
 import Light from "./assets/images/icon-moon.svg";
 import Dark from "./assets/images/icon-sun.svg";
 import LightLogo from "./assets/images/logo-light.svg";
-import Search from "./assets/images/logo-devlens.svg";
 import { useState } from "react";
+import Data from "./data.json";
 
 function App() {
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(true); 
+  const [extensions, setExtensions] = useState(Data); 
+  const [filter, setFilter] = useState("all"); 
 
   const toggleDarkMode = () => {
-    setIsDarkMode(!isDarkMode);
-    console.log("working");
+    setIsDarkMode((prev) => !prev);
   };
+
+  const handleToggle = (name)=>{
+    setExtensions((prev)=>{
+      return prev.map((d)=>(d.name===name ? {...d , isActive : !d.isActive} : d))
+    })
+  }
+
+  const removeExtension = (name) => {
+    setExtensions((prev) => prev.filter((d) => d.name !== name));
+  };
+
+  const filteredExtensions = extensions.filter((d) => {
+    if (filter === "active") return d.isActive;
+    if (filter === "inactive") return !d.isActive;
+    return true;
+  });
+
   return (
-    <div>
+    <div className="m-0 p-0 box-border overflow-hidden">
       <div
-        className={`h-screen w-screen ${isDarkMode ? "bg-[linear-gradient(180deg,_#EBF2FC_0%,_#EEF8F9_100%)]" : "bg-[linear-gradient(180deg,_#040918_0%,_#091540_100%)]"}`}
+        className={`h-full min-h-screen w-screen ${
+          isDarkMode
+            ? "bg-[linear-gradient(180deg,_#040918_0%,_#091540_100%)]"
+            : "bg-[linear-gradient(180deg,_#EBF2FC_0%,_#EEF8F9_100%)]"
+        }`}
       >
-        <div className="w-[90%] flex flex-col justify-center align-center m-auto">
+        <div className="w-[90%] flex flex-col justify-center items-center m-auto">
+          {/* Header */}
           <div
-            className={`flex flex-row justify-between mt-5 py-4 px-3 rounded-xl border-none ${isDarkMode ? " bg-[#fcfdff]" : " bg-[#1f2535]"} `}
+            className={`w-full flex flex-row justify-between mt-5 py-4 px-3 rounded-xl border-none ${
+              isDarkMode ? "bg-[#1f2535]" : "bg-[#fcfdff]"
+            }`}
           >
             <div>
-              {isDarkMode ? <img src={Logo} /> : <img src={LightLogo} />}
+              <img src={isDarkMode ? Logo : LightLogo} alt="DevLens logo" />
             </div>
             <div
-              className={` py-2 px-3 flex align-center  rounded-xl ${isDarkMode ? "bg-[#eeeeee]" : "bg-[#30364c]"} `}
+              className={`py-2 px-3 flex items-center rounded-xl ${
+                isDarkMode ? "bg-[#30364c]" : "bg-[#eeeeee]"
+              }`}
             >
               <button className="cursor-pointer" onClick={toggleDarkMode}>
                 {isDarkMode ? (
-                  <img src={Light} alt="Sun" />
+                  <img src={Dark} alt="Switch to light mode" />
                 ) : (
-                  <img src={Dark} />
+                  <img src={Light} alt="Switch to dark mode" />
                 )}
               </button>
             </div>
           </div>
-          <div className="flex flex-row justify-between px-3 mt-10">
+
+          {/* Title + Filters */}
+          <div className="w-full flex flex-row justify-between px-3 mt-10">
             <div>
-              <h1 class="text-2xl text-white font-bold">Extensions List</h1>
+              <h1
+                className={`text-2xl font-bold ${
+                  isDarkMode ? "text-white" : "text-[#020833]"
+                }`}
+              >
+                Extensions List
+              </h1>
             </div>
             <div className="flex flex-row gap-3">
-              <button className="text-white hover:bg-[#f45a53] active:bg-[#f45a53] hover:text-white cursor-pointer bg-[#2e344a] px-4 py-2 rounded-full">
+              <button
+                className={`cursor-pointer px-4 py-2 rounded-full text-white hover:bg-[#f45a53] active:bg-[#f45a53] ${
+                  filter === "all" ? "bg-[#f45a53]" : "bg-[#2e344a]"
+                }`}
+                onClick={() => setFilter("all")}
+              >
                 All
               </button>
-              <button className="text-white hover:bg-[#f45a53] active:bg-[#f45a53] hover:text-white cursor-pointer bg-[#2e344a] px-4 py-2 rounded-full">
+              <button
+                className={`cursor-pointer px-4 py-2 rounded-full text-white hover:bg-[#f45a53] active:bg-[#f45a53] ${
+                  filter === "active" ? "bg-[#f45a53]" : "bg-[#2e344a]"
+                }`}
+                onClick={() => setFilter("active")}
+              >
                 Active
               </button>
-              <button className="text-white hover:bg-[#f45a53] active:bg-[#f45a53] hover:text-white cursor-pointer bg-[#2e344a] px-4 py-2 rounded-full">
+              <button
+                className={`cursor-pointer px-4 py-2 rounded-full text-white hover:bg-[#f45a53] active:bg-[#f45a53] ${
+                  filter === "inactive" ? "bg-[#f45a53]" : "bg-[#2e344a]"
+                }`}
+                onClick={() => setFilter("inactive")}
+              >
                 Inactive
               </button>
             </div>
           </div>
-          <div>
-            <div class="flex flex-row gap-5 rounded-xl border-none mt-5 py-4 px-3  bg-[#1f2535] w-sm">
-              <div>
-                <img src={Search} alt="Search" />
+
+          {/* Extensions Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 justify-items-center my-6">
+            {filteredExtensions.map((d) => (
+              <div key={d.name}>
+                <div className="rounded-xl border-none mt-5 py-4 px-3 bg-[#1f2535] w-sm">
+                  <div className="flex flex-row gap-5">
+                    <div>
+                      <img src={d.logo} alt={`${d.name} logo`} />
+                    </div>
+                    <div className="overflow-hidden">
+                      <h3 className="text-white font-bold">{d.name}</h3>
+                      <p className="text-gray-400">{d.description}</p>
+                    </div>
+                  </div>
+                  <div className="mt-7">
+                    <div className="flex justify-between items-center">
+                      <button
+                        className="cursor-pointer py-1 px-3 rounded-2xl text-white border border-gray-500"
+                        onClick={() => removeExtension(d.name)}
+                      >
+                        Remove
+                      </button>
+                      <label className="switch">
+                        <input
+                          type="checkbox"
+                          checked={d.isActive}
+                          onChange={() => handleToggle(d.name)}
+                        />
+                        <span className="slider"></span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div>
-                <h3 className="text-white font-bold">Devlens</h3>
-                <p className="text-gray-400">ladsfdsaofidindhsbdladsfdsaofidindhsbdladsfdsaofidindhsbdladsfdsaofidindhsbdusabf</p>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </div>
